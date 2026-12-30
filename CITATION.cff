@@ -8,3 +8,5 @@ authors:
 version: "1.0"
 date-released: 2026-12-30
 keywords: [Schröder numbers, lattice paths, necklaces, Ducci map, Lean 4]
+url: "https://github.com/mylesparslow-collab/katrina-theorems"
+repository-code: "https://github.com/mylesparslow-collab/katrina-theorems"

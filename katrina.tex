@@ -67,7 +67,7 @@ This paper answers two small questions about counting.
 
 The first is about a staircase. Paint every height gold or blue. From gold you may climb one step, from blue two, and from either you may come down one. For which paintings do the walks that leave the ground and come back to it number 1, 2, 6, 22, 90, and so on, the large Schröder numbers? For exactly those in which the ground is gold and successive gold heights are two or three apart. Break the rule anywhere and you can say in advance which count goes wrong first. It is off by a power of two.
 
-The second is about a necklace whose beads all change color at once, each comparing itself with its neighbor. Put white beads between the old ones and the necklace passes through more patterns. When does putting $q-1$ white beads after every bead multiply the number of patterns by $q$, whatever the necklace? Only when the number of colors is prime and $q$ is a power of it.
+The second is about a necklace whose beads all change color at once, each comparing itself with its neighbor. Put white beads between the old ones and the necklace passes through more patterns. For which $q>1$ does putting $q-1$ white beads after every bead multiply the number of patterns by $q$, whatever the necklace? Exactly when the number of colors is prime and $q$ is a power of it.
 
 Mikhail Kurkov conjectured two cases of the first result in 2024,\nt{kurkov} and Peter Kagey conjectured a case of the second in 2022.\nt{kagey} Other people proved those cases before this paper, as the section ``What was known'' records. Every theorem and corollary here has also been proved in the language Lean and checked by its kernel.\nt{lean}
 
@@ -165,7 +165,7 @@ Kurkov conjectured the two cases in which all the gaps are equal: $f(d)=d \bmod 
 \label{fig:rings}
 \end{figure}
 
-Now put $n$ beads on a ring, each in one of $k$ colors numbered 0 to $k-1$. Color 0 is white. On every tick each bead takes the difference, modulo $k$, between its own color and that of the bead before it. With two colors, a bead turns black if it differs from the bead before it and white if it matches. Patterns that differ by a turn of the ring are the same necklace.
+Now put $n$ beads on a ring, each in one of $k$ colors numbered 0 to $k-1$, where $k\ge2$. Color 0 is white. On every tick each bead takes the difference, modulo $k$, between its own color and that of the bead before it. With two colors, a bead turns black if it differs from the bead before it and white if it matches. Patterns that differ by a turn of the ring are the same necklace.
 
 Let $N(w)$ be the number of different necklaces, leaving out the all-white one, that appear from $w$ onward, $w$ included. To \emph{stretch} $w$ by $q$, put $q-1$ white beads after every bead (fig.~\ref{fig:rings}).
 
@@ -230,7 +230,9 @@ This is the stretch by $2^m$ of a ring with one black bead, and it is his first 
 
 Kurkov's two cases were proved in Lean before this paper, by the Omega Institute and by contributors to the projects Left to Solve and Lean4Human.\nt{cases} I found no earlier statement of the full rule or of the first wrong count.
 
-Blake Stone, working with OpenAI Codex, settled both of Kagey's conjectures in November 2026.\nt{stone} His note also proves that stretching by two doubles the count for every starting necklace, which for two colors is the ``if'' half of Theorem~\ref{t:neck}. Daniel Whorlow is credited with a Lean disproof at 37 beads.\nt{whorlow} For beads that are told apart, Amos Ehrlich had shown in 1990 that doubling the ring doubles the period.\nt{ehrlich} With sums in place of differences, the same rule in more colors is studied as the Ducci map.\nt{ducci} I found no earlier proof for other primes, and no statement that nothing else works.
+Blake Stone, working with OpenAI Codex, settled both of Kagey's conjectures in November 2026.\nt{stone} His note also proves that stretching by two doubles the count for every starting necklace, which for two colors is the ``if'' half of Theorem~\ref{t:neck}. Daniel Whorlow is credited with a Lean disproof at 37 beads.\nt{whorlow} I found no earlier proof for other primes, and no statement that nothing else works.
+
+When the beads are told apart, the question is about periods, and it is older. Olivier Martin, Andrew Odlyzko and Stephen Wolfram studied rules like this one in 1984, with the polynomials used here, as additive cellular automata. For $p$ colors, with $p$ prime, they showed that on a ring $p$ times as long the longest period divides $p$ times the old one.\nt{mow} In 1990 Amos Ehrlich showed that with two colors doubling the ring doubles the longest period, powers of two aside.\nt{ehrlich} With sums in place of differences the rule is a Ducci map. For that map Bruno Dular proved in 2019 that, with $p$ colors, a ring $p$ times as long has a longest period $p$ times as long, again with powers of two aside when $p=2$.\nt{ducci}
 
 A search can miss things. If you know an earlier source for any of this, please tell me through \href{https://mylesparslow.com}{mylesparslow.com} and I will credit it.
 
@@ -240,7 +242,7 @@ Theorems \ref{t:stair}, \ref{t:wrong} and \ref{t:neck} and both corollaries are 
 
 A separate script, \textit{check.py}, counts the walks for all 32,768 paintings of heights 0 to 14. Of these, 32,719 break the rule, and each goes wrong first exactly where and by as much as Theorem~\ref{t:wrong} says. The script also counts necklaces in up to 12 colors. The remark about climbs of two is not in the Lean files. The script confirms it for all 128 patterns of seven gaps, up to ten climbs.
 
-The files and the script accompany this paper.
+The files, the script and this paper are at \url{https://github.com/mylesparslow-collab/katrina-theorems}.
 
 \section{Notes}
 
@@ -254,8 +256,9 @@ The files and the script accompany this paper.
 \item\label{nt:cases} The Omega Institute, ``PeriodicBoundarySchroder,'' \textit{trureturing}, GitHub, 2026, \url{https://github.com/the-omega-institute/trureturing}; Left to Solve, ``oeis-a376317,'' \textit{open-math-agents}, GitHub, 2026, \url{https://github.com/lefttosolve2/open-math-agents}; Lean4Human, ``Kurkov's Periodic Boundary Recurrence Conjecture for the Large Schröder Numbers,'' GitHub, December 2026, \url{https://github.com/lean4human}.
 \item\label{nt:stone} Blake Stone, ``Two Conjectures on Cyclic Binary Differences,'' GitHub, November 26, 2026, \url{https://github.com/blakestone-x/math/tree/main/A355255}.
 \item\label{nt:whorlow} Left to Solve, ``oeis-a355255,'' \textit{open-math-agents}, GitHub, 2026, \url{https://github.com/lefttosolve2/open-math-agents}.
+\item\label{nt:mow} Olivier Martin, Andrew M. Odlyzko, and Stephen Wolfram, ``Algebraic Properties of Cellular Automata,'' \textit{Communications in Mathematical Physics} 93, no. 2 (1984): 219--58, Lemma 4.3, \url{https://doi.org/10.1007/BF01223745}.
 \item\label{nt:ehrlich} Amos Ehrlich, ``Periods in Ducci's $n$-Number Game of Differences,'' \textit{Fibonacci Quarterly} 28, no. 4 (1990): 302--5, \url{https://doi.org/10.1080/00150517.1990.12429467}, as reported in Florian Breuer, ``Periods of Ducci Sequences and Odd Solutions to a Pellian Equation,'' \textit{Bulletin of the Australian Mathematical Society} 100, no. 2 (2019): 201--5, \url{https://doi.org/10.1017/S0004972719000212}.
-\item\label{nt:ducci} See, for example, Mark L. Lewis and Shannon M. Tefft, ``Ducci on $\mathbb{Z}_m^n$ and the Maximum Length for $n$ Odd,'' preprint, arXiv, 2024, \url{https://arxiv.org/abs/2403.05319}.
+\item\label{nt:ducci} Bruno Dular, ``Cycles of Sums of Integers,'' preprint, arXiv, 2019, Proposition 5.9, \url{https://arxiv.org/abs/1905.01765}. See also Mark L. Lewis and Shannon M. Tefft, ``Ducci on $\mathbb{Z}_m^n$ and the Maximum Length for $n$ Odd,'' preprint, arXiv, 2024, \url{https://arxiv.org/abs/2403.05319}.
 \end{enumerate}}
 
 \section{Credits and Acknowledgements}

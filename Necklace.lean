@@ -8,7 +8,7 @@
 
   Main results:
   * `necklace`     : for a prime number `p` of colors, putting `q - 1` white beads after every
-                     bead multiplies that count by `q`, forevery starting necklace, exactly
+                     bead multiplies that count by `q`, for every starting necklace, exactly
                      when `q` is a power of `p`;
   * `necklace_any` : when the number of colors is not prime, no stretch works except `q = 1`;
   * `kagey_first`  : the first conjecture in OEIS A355255 follows.
@@ -475,7 +475,7 @@ theorem stretch_stretch (p q : Nat) (hp : 0 < p) (w : Word) :
     intro d; push_cast at d
     exact a (Int.dvd_trans (Int.dvd_mul_right _ _) d)
 
-/-- Powers of `p` work, forevery starting necklace. -/
+/-- Powers of `p` work, for every starting necklace. -/
 theorem count_stretch_pow {p : Nat} (hp : IsPrime p) {w : Word} {T : Nat} (c : Count p w T) :
     ∀ a, Count p (stretch (p ^ a) w) (p ^ a * T)
   | 0 => by simpa [stretch_one] using c
@@ -959,7 +959,7 @@ theorem works_coprime {p d : Nat} (hp : IsPrime p) (hd : 0 < d) (hpd : ¬ p ∣ 
 
 /-- **Katrina's Necklace.** With a prime number `p` of colors, putting `q - 1` white beads after
 every bead multiplies the number of different necklaces seen (not counting the all-white one) by
-`q`, forevery starting necklace, exactly when `q` is a power of `p`. -/
+`q`, for every starting necklace, exactly when `q` is a power of `p`. -/
 theorem necklace {p q : Nat} (hp : IsPrime p) (hq : 0 < q) :
     (∀ (n : Nat) (w : Word) (T : Nat), 0 < n → Beads p n w → Count p w T →
       Count p (stretch q w) (q * T)) ↔ ∃ a, q = p ^ a := by
@@ -1233,7 +1233,7 @@ theorem IsPrime.dvd_pow {p x : Nat} (hp : IsPrime p) : ∀ b, p ∣ x ^ b → p 
     · exact h
 
 /-- **Any number of colors.** With `k` colors, putting `q - 1` white beads after every bead
-multiplies the count by `q` forevery starting necklace only when `q = 1`, or when `k` is prime
+multiplies the count by `q` for every starting necklace only when `q = 1`, or when `k` is prime
 and `q` is a power of `k`. -/
 theorem necklace_any {k q : Nat} (hk : 2 ≤ k) (hq : 0 < q) :
     (∀ (n : Nat) (w : Word) (T : Nat), 0 < n → Beads k n w → Count k w T →
