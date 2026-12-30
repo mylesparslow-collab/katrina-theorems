@@ -1,0 +1,269 @@
+\documentclass[10pt,twocolumn,twoside]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[scaled=.86]{helvet}
+\usepackage[letterpaper,left=1.08in,right=1.08in,top=1in,bottom=1.1in,columnsep=.36in,footskip=.5in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Katrina's Staircase and Katrina's Necklace: Two Counting Theorems},pdfauthor={Myles Parslow}}
+
+% page: ragged right, no indents, a blank line between paragraphs, page number at the outer corner
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.72\baselineskip plus 1pt minus 1pt}
+\makeatletter
+\newcommand{\rag}[1]{\setlength{\@rightskip}{0pt plus #1}\setlength{\rightskip}{\@rightskip}}
+\makeatother
+\AtBeginDocument{\rag{2.6em}}
+\hyphenpenalty=600
+\tolerance=1500
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[LE,RO]{\small\thepage}
+\titleformat{\section}{\normalfont\large}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1.35\baselineskip}{.12\baselineskip}
+\captionsetup{font={sf,footnotesize},labelfont={sf,footnotesize},labelsep=newline,justification=raggedright,singlelinecheck=false,skip=7pt}
+\renewcommand{\figurename}{Fig.}
+\setlength{\textfloatsep}{16pt plus 3pt minus 3pt}
+\setlength{\dbltextfloatsep}{18pt plus 3pt minus 3pt}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{4pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{3pt plus 2pt}
+\setlength{\belowdisplayshortskip}{3pt plus 2pt minus 2pt}
+
+\newtheoremstyle{warm}{.72\baselineskip}{.2\baselineskip}{\itshape}{0pt}{\bfseries}{.}{.45em}{}
+\theoremstyle{warm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+
+% endnotes: \nt{key} in the text, \item\label{nt:key} in the list
+\newcommand{\nt}[1]{\textsuperscript{\hyperref[nt:#1]{\ref*{nt:#1}}}}
+\newcommand{\oeis}{\textit{The On-Line Encyclopedia of Integer Sequences}}
+
+\begin{document}
+
+\twocolumn[{%
+\rag{1fil}\setlength{\parskip}{0pt}%
+\vspace*{.35in}
+{\fontsize{29}{34}\selectfont Katrina's Staircase\\and Katrina's Necklace:\\Two Counting Theorems\par}
+\vspace{.3in}
+{\large By Myles Parslow\par}
+\vspace{.12in}
+{\itshape For Katrina\par}
+\vspace{.62in}
+}]
+\thispagestyle{fancy}
+
+This paper answers two small questions about counting.
+
+The first is about a staircase. Paint every height gold or blue. From gold you may climb one step, from blue two, and from either you may come down one. For which paintings do the walks that leave the ground and come back to it number 1, 2, 6, 22, 90, and so on, the large Schröder numbers? For exactly those in which the ground is gold and successive gold heights are two or three apart. Break the rule anywhere and you can say in advance which count goes wrong first. It is off by a power of two.
+
+The second is about a necklace whose beads all change color at once, each comparing itself with its neighbor. Put white beads between the old ones and the necklace passes through more patterns. When does putting $q-1$ white beads after every bead multiply the number of patterns by $q$, whatever the necklace? Only when the number of colors is prime and $q$ is a power of it.
+
+Mikhail Kurkov conjectured two cases of the first result in 2024,\nt{kurkov} and Peter Kagey conjectured a case of the second in 2022.\nt{kagey} Other people proved those cases before this paper, as the section ``What was known'' records. Every theorem and corollary here has also been proved in the language Lean and checked by its kernel.\nt{lean}
+
+\begin{figure*}[t]
+\includegraphics[width=\textwidth]{figures/walk.pdf}
+\caption{A walk with eight climbs on a staircase that obeys the rule. Each climb goes up one from a gold height and two from a blue one. Here the gold heights are 0, 2, 5, 7 and 10.}
+\label{fig:walk}
+\end{figure*}
+
+\section{The staircase}
+
+Paint each height $0, 1, 2, \dots$ gold or blue. A \emph{climb} goes up one from a gold height and up two from a blue one. A \emph{step down} goes down one. Let $W(m)$ be the number of walks that start at height 0, never go below it, make exactly $m$ climbs and end at 0 (fig.~\ref{fig:walk}).
+
+The \emph{large Schröder numbers} begin 1, 2, 6, 22, 90, 394.\nt{schroder} They are given by $S_0=1$ and
+\[ S_{n+1}=S_n+\sum_{k=0}^{n}S_kS_{n-k}. \]
+
+Say that a painting \emph{obeys the rule} if height 0 is gold and, above each gold height, the next gold height is two or three higher. So two gold heights are never adjacent, and three blue heights never come in a row.
+
+\begin{theorem}[Katrina's Staircase]\label{t:stair}
+$W(n+1)=S_n$ for every $n\ge 0$ if and only if the painting obeys the rule.
+\end{theorem}
+
+\begin{theorem}[The first wrong count]\label{t:wrong}
+Suppose a painting breaks the rule.
+
+If height 0 is blue, then $W(1)=1$ and $W(2)=3$, not $2$.
+
+If height 0 is gold, follow the gold heights up from 0 until the rule first breaks, passing $a$ gaps of two and $b$ gaps of three. If it breaks with two gold heights in a row, put $n=a+2b+2$. Then $W(n+1)=S_n-2^b$. If it breaks with three blue heights in a row, put $n=a+2b+3$. Then $W(n+1)=S_n+2^b$. In both cases $W(m+1)=S_m$ for every $m<n$.
+\end{theorem}
+
+Nothing above the break matters (fig.~\ref{fig:wrong}).
+
+\begin{figure*}[t]
+\includegraphics[width=\textwidth]{figures/wrong.pdf}
+\caption{Where the count first goes wrong. Each square is a height, marked with the size of a climb from it. The gray heights may be painted either way without changing the counts shown.}
+\label{fig:wrong}
+\end{figure*}
+
+\section{Why the rule works}
+
+Call a walk that starts and ends at height $h$ and never goes below it a \emph{loop} at $h$. Let $E_h$ be the power series in which the coefficient of $x^m$ is the number of loops at $h$ with $m$ climbs. A loop is either empty or begins with a climb. From a gold height the climb leads to $h+1$. Then come a loop at $h+1$, a step down and another loop at $h$. From a blue height the climb leads to $h+2$. Then come a loop at $h+2$, a step down, a loop at $h+1$, a step down and another loop at $h$. So
+\begin{align*}
+E_h&=1+x\,E_{h+1}E_h &&\text{if $h$ is gold,}\\
+E_h&=1+x\,E_{h+2}E_{h+1}E_h &&\text{if $h$ is blue.}
+\end{align*}
+These equations determine every $E_h$, because each coefficient on the left depends only on earlier coefficients on the right.
+
+Suppose the painting obeys the rule. Above a gold height comes a blue one. Of the two heights above a blue one, exactly one is gold. So the equations are solved by putting $E_h=A$ at every gold height and $E_h=B$ at every blue one, where $A$ and $B$ are the power series with
+\[ A=1+xAB,\qquad B=1+xAB^2. \]
+Put $T=AB$. The first equation says $A=1+xT$. The second says $B(1-xT)=1$. Multiply that by $A$ to get $T(1-xT)=1+xT$, so
+\[ T=1+xT+xT^2. \]
+This is the recurrence for the large Schröder numbers, so the coefficient of $x^n$ in $T$ is $S_n$. Height 0 is gold, so $E_0=A=1+xT$, and $W(n+1)=S_n$. That is half of Theorem~\ref{t:stair}.
+
+The same argument counts the climbs of two. Mark a climb from gold by $u$ and a climb from blue by $v$, and it gives $T=1+uT+vT^2$. So among the walks with $n+1$ climbs, exactly
+\[ \binom{n+k}{2k}\,\frac{1}{k+1}\binom{2k}{k} \]
+make $k$ climbs of two.\nt{triangle} That number, too, is the same for every painting that obeys the rule.
+
+\section{What a break does}
+
+If height 0 is blue, a single climb leads to 2 and down again. With two climbs, the second may start from 2, 1 or 0. That makes three walks.
+
+Now let height 0 be gold. Let $h$ be the height at which the rule first breaks and $g$ the last gold height below it. Then $h=g+1$ if $h$ is gold, and $h=g+3$ if $g+1$, $g+2$ and $h$ are all blue. Put $r=n-1$.
+
+\emph{No walk reaches $h$ in fewer than $r$ climbs, and exactly $2^b$ routes reach it in $r$.} A climb past a gold height always lands just above it, because it starts either at the gold height and goes up one, or at the blue height below and goes up two. So on the way to $h$ the walker stops just above each gold height in turn. The first stop, height 1, takes one climb. If the next gap is two, the next stop takes one more climb, and there is one way to make it. If the gap is three it takes two climbs, and there are two ways. The first climb lands on the next gold height, and the second starts either there or one step lower. If $h=g+1$, the last stop is $h$ itself. If $h=g+3$, one more climb from $g+1$ reaches it. In all that is $r$ climbs and $2^b$ routes.
+
+\emph{Compare a painting that obeys the rule.} Repaint $h$, and above it carry on with gaps of two. The new painting agrees with the old one below $h$, and its counts are right. A walk that never climbs from $h$ or higher is the same in both. Any other walk must first arrive at $h$ itself. If $h=g+1$, that is the stop above $g$. If $h=g+3$, the only way to jump over $h$ is to climb from $g+2$, which can be reached only from above. So the walk uses at least $r$ climbs to arrive.
+
+With at most $r$ climbs in all, then, the two paintings have the same walks. With $r+1$, only the last climb can start at $h$, and there is one way to make it, whatever the color.
+
+Take $r+2=n+1$ climbs. If the walk arrives at $h$ with climb $r+1$, again only the last climb can start there, and there is one way to make it. Otherwise it arrives with climb $r$, by one of the $2^b$ routes, and two climbs are left. If the next starts below $h$, the last starts at $h$ or higher, and again each choice of height gives one climb whatever the colors. If the next starts at $h$, it leads to $h+1$ from gold and to $h+2$ from blue, and the last may start at any height from there down to 0. That is $h+2$ choices when $h$ is gold and $h+3$ when it is blue.
+
+So the two paintings differ by $2^b$ walks, more if $h$ is blue and fewer if it is gold. That is Theorem~\ref{t:wrong}. Since $2^b$ is never 0, a painting that breaks the rule cannot give the Schröder numbers. That is the other half of Theorem~\ref{t:stair}.
+
+\section{Kurkov's table}
+
+Kurkov's entry defines a table by $P(0,m)=1$ and, for $n\ge1$,
+\begin{align*}
+P(n,m)&=P(n-1,m) &&\text{if } m\le n,\\
+P(n,m)&=P(n,m-1)\\
+&\quad+P(n-1,m+f(m-n)) &&\text{if } m>n,
+\end{align*}
+where $f$ takes the values 0 and 1. He asks about the diagonal $P(n+1,n+1)$. Read $P(n,n+h)$ as the number of ways to finish a walk that stands at height $h$ with $n$ climbs to make. The first term steps down. The second climbs, by one when $f(h)=0$ and by two when $f(h)=1$. So height 0 is gold, and a height $d>0$ is gold when $f(d)=0$.
+
+\begin{corollary}\label{c:kurkov}
+The diagonal $P(n+1,n+1)$ equals $S_n$ for every $n$ if and only if, in the list made of\/ $0$ and the positive $d$ with $f(d)=0$, each number is followed by one that is two or three larger.
+\end{corollary}
+
+Kurkov conjectured the two cases in which all the gaps are equal: $f(d)=d \bmod 2$, where they are two, and $f(d)=1$ unless 3 divides $d$, where they are three. Any sequence of twos and threes will do. His entry itself is the case in which $f(d)=1$ unless 4 divides $d$. There the first break is a third blue height at 3, with $a=b=0$. Theorem~\ref{t:wrong} says that the fourth term is $22+1$, and the entry does begin 1, 2, 6, 23.
+
+\section{The necklace}
+
+\begin{figure}[t]
+\includegraphics[width=\columnwidth]{figures/rings.pdf}
+\caption{Stretching by two. Beads run clockwise. On each tick a bead turns black if it differs from the bead before it and white if it matches. The stretched ring shows spaced and doubled copies of the first ring's patterns in turn.}
+\label{fig:rings}
+\end{figure}
+
+Now put $n$ beads on a ring, each in one of $k$ colors numbered 0 to $k-1$. Color 0 is white. On every tick each bead takes the difference, modulo $k$, between its own color and that of the bead before it. With two colors, a bead turns black if it differs from the bead before it and white if it matches. Patterns that differ by a turn of the ring are the same necklace.
+
+Let $N(w)$ be the number of different necklaces, leaving out the all-white one, that appear from $w$ onward, $w$ included. To \emph{stretch} $w$ by $q$, put $q-1$ white beads after every bead (fig.~\ref{fig:rings}).
+
+\begin{theorem}[Katrina's Necklace]\label{t:neck}
+With $k$ colors, stretching by $q$ multiplies $N(w)$ by $q$ for every necklace $w$ of every length if and only if $q=1$, or $k$ is prime and $q$ is a power of $k$.
+\end{theorem}
+
+Write a ring as a polynomial $w_0+w_1x+\dots+w_{n-1}x^{n-1}$ with coefficients modulo $k$, and let $x^n=1$. A turn multiplies it by a power of $x$. A tick multiplies it by $1-x$. Stretching by $q$ replaces $x$ by $x^q$, and then $x^{qn}=1$.
+
+\section{Why powers of a prime work}
+
+Let $k=p$ be prime. It is enough to stretch by $p$, since stretching by $p^a$ is stretching by $p$ again and again.
+
+Modulo $p$, $(1-x)^p=1-x^p$. So $p$ ticks of the stretched ring $w(x^p)$ give the stretch of one tick of $w$. For each pattern $u$ that $w$ passes through, the stretched ring therefore shows the $p$ patterns
+\[ (1-x)^i\,u(x^p),\qquad 0\le i<p. \]
+
+Sort the beads of the stretched ring into $p$ classes by their place modulo $p$. In $(1-x)^iu(x^p)$, class $j$ carries a copy of $u$ multiplied by $(-1)^j\binom ij$. That multiplier is not 0 modulo $p$ when $j\le i$, and it is 0 when $j>i$. So if $u$ is not white, exactly $i+1$ classes carry some color. A turn cannot change how many do, so patterns with different $i$ are different necklaces.
+
+Suppose two patterns with the same $i$, made from $u$ and $u'$, differ by a turn. If $i<p-1$, the colored classes are 0 to $i$, a run that does not go all the way round, so the turn takes class 0 to class 0 and shows that $u'$ is a turn of $u$. If $i=p-1$, every multiplier is 1 modulo $p$, because $(1-x)^{p-1}=1+x+\dots+x^{p-1}$, and comparing any two matching classes shows the same. So each necklace that $w$ passes through, the white one aside, gives exactly $p$ necklaces of the stretched ring. The count is multiplied by $p$.
+
+\section{Why nothing else works}
+
+Suppose $k=p$ is prime and stretching by $q=p^ad$ works, with $d$ not divisible by $p$. Stretching by $p^a$ multiplies every count by $p^a$, so stretching by $d$ must multiply every count by $d$. It remains to show that $d=1$.
+
+Let $v$ be the ring of $m$ beads
+\begin{align*}
+&0,\,1,\,1 && (m=3) &&\text{if } p=2,\\
+&1,\,-1 && (m=2) &&\text{if } p=3,\\
+&0,\,1,\,1,\,0,\,-1,\,-1 && (m=6) &&\text{if } p\ge5.
+\end{align*}
+One tick only turns $v$. So $N(v)=1$, and its stretch $V$ by $d$ has $N(V)=d$.
+
+Let $b$ be the ring of $m$ beads with one bead of color 1 and the rest white. Its stretch by $d$ is the ring $B$ of $M=dm$ beads with one bead of color 1. So $N(B)=d\,N(b)$, a multiple of $d$.
+
+Now count $N(B)$ another way. Note that $p$ does not divide $M$. Call a ring a \emph{child} if it is one tick of some ring. A turn of a child is a child, and so is one child minus another. Suppose a tick turns the child $(1-x)y$ white. Then all the beads of $(1-x)y$ have the same color $c$. Going once round the ring, the colors of $y$ grow by $Mc$ and return to where they began, so $Mc=0$ and $c=0$. So a tick turns no child white that was not white already, and therefore no two children have the same tick. It follows that from any child the necklaces run round a closed cycle that begins with the child itself.
+
+The colors of a child add up to 0, so $B$ is not a child. It never comes back, and every pattern after it is a child. So $N(B)=1+L$, where $L$ is the length of the cycle that begins at $(1-x)B=1-x$. That means $(1-x)^L(1-x)=x^s(1-x)$ for some $s$. Multiply by $y$, and $L$ ticks turn any child $(1-x)y$ into a turn of itself.
+
+But $V$ is a child. Since $v$ is one tick of a turn of $v$, repeat each bead of that turn $d$ times, and one tick gives $V$. So the necklaces from $V$ run round a cycle of length $N(V)=d$, and $d$ divides $L$. But $d$ divides $N(B)=L+1$ as well. So $d=1$.
+
+\section{Colors that are not prime}
+
+Suppose stretching by $q$ works for $k$ colors, and let $l>1$ divide $k$. Rings that use only multiples of $k/l$ behave just like rings in $l$ colors, so stretching by $q$ works for $l$ colors too.
+
+If two different primes divide $k$, then $q$ is a power of both, so $q=1$.
+
+Otherwise $k$ is a power of a prime $p$. If $k\ne p$, then $p^2$ divides $k$, so stretching by $q=p^a$ works for $p^2$ colors. Suppose $a\ge1$. A single bead of color 1 turns white after one tick. So its count is 1, and its stretch $B$, one bead of color 1 among $q$, has $N(B)=q$. Modulo $p$, $(1-x)^q=1-x^q=0$. So $(1-x)^q$ is $p$ times something, $(1-x)^{2q}$ is $p^2$ times something, and $B$ turns white in the end. A ring that turns white repeats no necklace before it does, since a repeat would go round forever. So $N(B)=q$ says that $B$ is white after $q$ ticks. Yet after $q$ ticks the bead at place $q/p$ has color $\pm\binom{q}{q/p}$, and
+\[ \binom{q}{q/p}=p\binom{q-1}{q/p-1}. \]
+The last factor is not divisible by $p$, because $(1-x)^{q-1}=1+x+\dots+x^{q-1}$ modulo $p$. So that bead is not white modulo $p^2$. This contradiction leaves only $q=1$, and Theorem~\ref{t:neck} is proved.
+
+\section{Kagey's question}
+
+Kagey asked about a single black bead among $n$, in two colors, and he counted the white necklace too.
+
+\begin{corollary}\label{c:kagey}
+One black bead among $2^m$ passes through exactly $2^m$ different necklaces with some black, and then turns white.
+\end{corollary}
+
+This is the stretch by $2^m$ of a ring with one black bead, and it is his first conjecture. He also conjectured that at every other length the count is a power of two. That is false. It first fails at 37 beads, where the count is 87,382.
+
+\section{What was known}
+
+Kurkov's two cases were proved in Lean before this paper, by the Omega Institute and by contributors to the projects Left to Solve and Lean4Human.\nt{cases} I found no earlier statement of the full rule or of the first wrong count.
+
+Blake Stone, working with OpenAI Codex, settled both of Kagey's conjectures in November 2026.\nt{stone} His note also proves that stretching by two doubles the count for every starting necklace, which for two colors is the ``if'' half of Theorem~\ref{t:neck}. Daniel Whorlow is credited with a Lean disproof at 37 beads.\nt{whorlow} For beads that are told apart, Amos Ehrlich had shown in 1990 that doubling the ring doubles the period.\nt{ehrlich} With sums in place of differences, the same rule in more colors is studied as the Ducci map.\nt{ducci} I found no earlier proof for other primes, and no statement that nothing else works.
+
+A search can miss things. If you know an earlier source for any of this, please tell me through \href{https://mylesparslow.com}{mylesparslow.com} and I will credit it.
+
+\section{Checked by machine}
+
+Theorems \ref{t:stair}, \ref{t:wrong} and \ref{t:neck} and both corollaries are proved in two files, \textit{Staircase.lean} and \textit{Necklace.lean}. The files need no library. Lean 4.29.0 checks them in seconds, and they rest only on Lean's three standard axioms.
+
+A separate script, \textit{check.py}, counts the walks for all 32,768 paintings of heights 0 to 14. Of these, 32,719 break the rule, and each goes wrong first exactly where and by as much as Theorem~\ref{t:wrong} says. The script also counts necklaces in up to 12 colors. The remark about climbs of two is not in the Lean files. The script confirms it for all 128 patterns of seven gaps, up to ten climbs.
+
+The files and the script accompany this paper.
+
+\section{Notes}
+
+{\small\rag{5em}
+\begin{enumerate}[leftmargin=1.5em,labelsep=.45em,itemsep=3pt,parsep=0pt,topsep=2pt,label=\arabic*.,ref=\arabic*]
+\item\label{nt:kurkov} Mikhail Kurkov, ``A376317,'' \oeis, September 22, 2024, \url{https://oeis.org/A376317}.
+\item\label{nt:kagey} Peter Kagey, ``A355255,'' \oeis, June 26, 2022, \url{https://oeis.org/A355255}.
+\item\label{nt:lean} Leonardo de Moura and Sebastian Ullrich, ``The Lean 4 Theorem Prover and Programming Language,'' in \textit{Automated Deduction: CADE 28} (Springer, 2021), 625--35, \url{https://doi.org/10.1007/978-3-030-79876-5_37}.
+\item\label{nt:schroder} ``A006318,'' \oeis, \url{https://oeis.org/A006318}.
+\item\label{nt:triangle} These numbers form the triangle ``A088617,'' \oeis, \url{https://oeis.org/A088617}.
+\item\label{nt:cases} The Omega Institute, ``PeriodicBoundarySchroder,'' \textit{trureturing}, GitHub, 2026, \url{https://github.com/the-omega-institute/trureturing}; Left to Solve, ``oeis-a376317,'' \textit{open-math-agents}, GitHub, 2026, \url{https://github.com/lefttosolve2/open-math-agents}; Lean4Human, ``Kurkov's Periodic Boundary Recurrence Conjecture for the Large Schröder Numbers,'' GitHub, December 2026, \url{https://github.com/lean4human}.
+\item\label{nt:stone} Blake Stone, ``Two Conjectures on Cyclic Binary Differences,'' GitHub, November 26, 2026, \url{https://github.com/blakestone-x/math/tree/main/A355255}.
+\item\label{nt:whorlow} Left to Solve, ``oeis-a355255,'' \textit{open-math-agents}, GitHub, 2026, \url{https://github.com/lefttosolve2/open-math-agents}.
+\item\label{nt:ehrlich} Amos Ehrlich, ``Periods in Ducci's $n$-Number Game of Differences,'' \textit{Fibonacci Quarterly} 28, no. 4 (1990): 302--5, \url{https://doi.org/10.1080/00150517.1990.12429467}, as reported in Florian Breuer, ``Periods of Ducci Sequences and Odd Solutions to a Pellian Equation,'' \textit{Bulletin of the Australian Mathematical Society} 100, no. 2 (2019): 201--5, \url{https://doi.org/10.1017/S0004972719000212}.
+\item\label{nt:ducci} See, for example, Mark L. Lewis and Shannon M. Tefft, ``Ducci on $\mathbb{Z}_m^n$ and the Maximum Length for $n$ Odd,'' preprint, arXiv, 2024, \url{https://arxiv.org/abs/2403.05319}.
+\end{enumerate}}
+
+\section{Credits and Acknowledgements}
+
+These results were found with AI, and this paper was written with it. In November 2026 ChatGPT (OpenAI), working from my prompts, found the staircase rule and the necklace theorem for powers of a prime, and proved for two colors that no other stretch works. In December 2026 Claude (Anthropic) rechecked that work, found the exact size of the first wrong count, proved that no other stretch works for any number of colors, wrote the Lean files and the script, drew the figures and drafted this paper. I take responsibility for what it says.
+
+Both theorems are dedicated to Katrina.
+
+December 2026
+
+\end{document}

@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Katrina's Staircase and Katrina's Necklace: Two Counting Theorems"
+type: article
+authors:
+  - family-names: Parslow
+    given-names: Myles
+version: "1.0"
+date-released: 2026-12-30
+keywords: [Schröder numbers, lattice paths, necklaces, Ducci map, Lean 4]
